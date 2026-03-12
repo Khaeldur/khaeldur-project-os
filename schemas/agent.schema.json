@@ -1,0 +1,235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://khaeldur.dev/schemas/agent.schema.json",
+  "title": "Agent Definition",
+  "description": "Schema for an agent — an autonomous or semi-autonomous entity that pursues a mission by composing skills, responding to triggers, and operating within defined boundaries. Agents are the primary actors in the intelligence layer of ProjectOS.",
+  "type": "object",
+  "required": ["id", "name", "description", "mission", "inputs", "outputs", "permissions", "owner", "version", "truth_status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$",
+      "description": "Unique identifier for the agent."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable agent name."
+    },
+    "description": {
+      "type": "string",
+      "description": "Concise description of the agent's role and capabilities."
+    },
+    "mission": {
+      "type": "string",
+      "description": "The agent's primary objective. This is the north-star statement that governs all of the agent's decisions and actions."
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Data and signals the agent consumes.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Input name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Data type of the input."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where this input originates (e.g., event bus, API, file)."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether this input is required for the agent to operate."
+          },
+          "description": {
+            "type": "string",
+            "description": "Explanation of what this input represents."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Data and effects the agent produces.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Output name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Data type of the output."
+          },
+          "destination": {
+            "type": "string",
+            "description": "Where this output is sent (e.g., event bus, database, API)."
+          },
+          "description": {
+            "type": "string",
+            "description": "Explanation of what this output represents."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "description": "Events or conditions that activate this agent.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["event", "schedule", "manual", "condition", "webhook"],
+            "description": "Trigger mechanism type."
+          },
+          "source": {
+            "type": "string",
+            "description": "Source of the trigger (e.g., event name, cron expression, endpoint)."
+          },
+          "description": {
+            "type": "string",
+            "description": "When and why this trigger fires."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "skills_used": {
+      "type": "array",
+      "description": "List of skill IDs this agent is authorized to invoke.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Access control boundaries for the agent.",
+      "required": ["read", "write", "execute"],
+      "properties": {
+        "read": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Resources the agent can read from."
+        },
+        "write": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Resources the agent can write to."
+        },
+        "execute": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Actions or commands the agent can execute."
+        }
+      },
+      "additionalProperties": false
+    },
+    "boundaries": {
+      "type": "array",
+      "description": "Hard constraints the agent must never violate. These are non-negotiable guardrails.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "escalation_path": {
+      "type": "string",
+      "description": "The target (human, team, or higher-level agent) to escalate to when the agent encounters situations beyond its boundaries or capabilities."
+    },
+    "observability_hooks": {
+      "type": "array",
+      "description": "Observability integration points for monitoring agent behavior.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["log", "metric", "trace", "event", "alert"],
+            "description": "Kind of observability signal."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name or identifier for this hook."
+          },
+          "description": {
+            "type": "string",
+            "description": "What this hook captures."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "failure_modes": {
+      "type": "array",
+      "description": "Known failure modes and expected behavior.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Failure mode identifier."
+          },
+          "description": {
+            "type": "string",
+            "description": "What causes this failure."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "description": "Impact severity."
+          },
+          "recovery": {
+            "type": "string",
+            "description": "Recovery strategy."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "owner": {
+      "type": "string",
+      "description": "Team or individual responsible for this agent."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+",
+      "description": "Semantic version of the agent definition."
+    },
+    "truth_status": {
+      "type": "string",
+      "enum": ["WORKING", "PARTIAL", "STUB", "DEAD", "MISLEADING", "MISSING", "NOT VERIFIED"],
+      "description": "Current truth status from the ProjectOS truth vocabulary."
+    },
+    "tests": {
+      "type": "array",
+      "description": "References to test cases that validate this agent.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Test case name."
+          },
+          "path": {
+            "type": "string",
+            "description": "File path or URI to the test."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["unit", "integration", "contract", "smoke", "behavioral", "adversarial"],
+            "description": "Category of test."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

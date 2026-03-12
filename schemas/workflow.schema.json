@@ -1,0 +1,245 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://khaeldur.dev/schemas/workflow.schema.json",
+  "title": "Workflow Definition",
+  "description": "Schema for a workflow — an orchestrated sequence of skills and agents that together accomplish a higher-level objective. Workflows define the execution graph, contracts between steps, and recovery strategies.",
+  "type": "object",
+  "required": ["id", "name", "description", "trigger", "steps", "inputs", "outputs", "owner", "version", "truth_status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$",
+      "description": "Unique identifier for the workflow."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable workflow name."
+    },
+    "description": {
+      "type": "string",
+      "description": "Concise description of what the workflow accomplishes end-to-end."
+    },
+    "trigger": {
+      "type": "object",
+      "description": "What initiates this workflow.",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["event", "schedule", "manual", "condition", "webhook", "api"],
+          "description": "Trigger mechanism type."
+        },
+        "conditions": {
+          "type": "array",
+          "description": "Conditions that must be met for the trigger to fire.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "The data field or signal to evaluate."
+              },
+              "operator": {
+                "type": "string",
+                "enum": ["eq", "neq", "gt", "gte", "lt", "lte", "in", "not_in", "contains", "exists"],
+                "description": "Comparison operator."
+              },
+              "value": {
+                "description": "The value to compare against."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "steps": {
+      "type": "array",
+      "description": "Ordered sequence of execution steps in the workflow.",
+      "items": {
+        "type": "object",
+        "required": ["name", "skill_or_agent"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Human-readable step name."
+          },
+          "skill_or_agent": {
+            "type": "string",
+            "description": "ID of the skill or agent to invoke in this step."
+          },
+          "inputs": {
+            "type": "object",
+            "description": "Input mapping for this step. Keys are the skill/agent input names, values are references to workflow inputs or previous step outputs.",
+            "additionalProperties": true
+          },
+          "outputs": {
+            "type": "object",
+            "description": "Output mapping for this step. Keys are named references that subsequent steps can consume.",
+            "additionalProperties": true
+          },
+          "contracts": {
+            "type": "object",
+            "description": "Pre-conditions and post-conditions that must hold for this step.",
+            "properties": {
+              "pre": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Assertions that must be true before this step executes."
+              },
+              "post": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Assertions that must be true after this step completes."
+              }
+            },
+            "additionalProperties": false
+          },
+          "on_failure": {
+            "type": "string",
+            "enum": ["abort", "skip", "retry", "fallback", "escalate"],
+            "description": "What to do if this step fails."
+          },
+          "retry_policy": {
+            "type": "object",
+            "properties": {
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum number of retry attempts."
+              },
+              "backoff_seconds": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Backoff interval between retries in seconds."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Top-level inputs required to start the workflow.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Input name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Data type."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether this input is mandatory."
+          },
+          "description": {
+            "type": "string",
+            "description": "Explanation of the input."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Final outputs produced by the workflow.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Output name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Data type."
+          },
+          "source_step": {
+            "type": "string",
+            "description": "Which step produces this output."
+          },
+          "description": {
+            "type": "string",
+            "description": "Explanation of the output."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "failure_points": {
+      "type": "array",
+      "description": "Known points in the workflow where failure is likely or impactful.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "description": "Step name where the failure occurs."
+          },
+          "description": {
+            "type": "string",
+            "description": "Nature of the failure."
+          },
+          "impact": {
+            "type": "string",
+            "description": "Downstream impact of this failure."
+          },
+          "mitigation": {
+            "type": "string",
+            "description": "How this failure point is mitigated."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "recovery_path": {
+      "type": "string",
+      "description": "Global recovery strategy when the workflow fails beyond individual step recovery. May reference a runbook, escalation target, or fallback workflow."
+    },
+    "observability_hooks": {
+      "type": "array",
+      "description": "Observability integration points for monitoring workflow execution.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["log", "metric", "trace", "event", "alert"],
+            "description": "Kind of observability signal."
+          },
+          "name": {
+            "type": "string",
+            "description": "Hook identifier."
+          },
+          "description": {
+            "type": "string",
+            "description": "What this hook captures."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "owner": {
+      "type": "string",
+      "description": "Team or individual responsible for this workflow."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+",
+      "description": "Semantic version of the workflow definition."
+    },
+    "truth_status": {
+      "type": "string",
+      "enum": ["WORKING", "PARTIAL", "STUB", "DEAD", "MISLEADING", "MISSING", "NOT VERIFIED"],
+      "description": "Current truth status from the ProjectOS truth vocabulary."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://khaeldur.dev/schemas/feature_truth.schema.json",
+  "title": "Feature Truth Record",
+  "description": "Schema for a feature truth record — an honest, verifiable statement about the current state of a feature in the system. Feature truth records form the truth layer's ground-level inventory, ensuring that no feature is assumed to work unless evidence confirms it.",
+  "type": "object",
+  "required": ["area", "feature", "status", "evidence", "owner", "last_verified"],
+  "properties": {
+    "area": {
+      "type": "string",
+      "description": "Functional area or module the feature belongs to (e.g., 'auth', 'data-pipeline', 'ui.dashboard')."
+    },
+    "feature": {
+      "type": "string",
+      "description": "Name or identifier of the specific feature being tracked."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["WORKING", "PARTIAL", "STUB", "DEAD", "MISLEADING", "MISSING", "NOT VERIFIED"],
+      "description": "Current truth status of the feature. WORKING: fully functional and verified. PARTIAL: some paths work, others do not. STUB: interface exists but implementation is incomplete or mocked. DEAD: code exists but the feature does not function. MISLEADING: the feature appears to work but produces incorrect or dangerous results. MISSING: the feature is expected but does not exist. NOT VERIFIED: no evidence has been gathered to determine status."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Concrete evidence supporting the status claim. Must reference specific tests, logs, review sessions, or observations. Vague evidence like 'seems to work' is not acceptable."
+    },
+    "owner": {
+      "type": "string",
+      "description": "Person or team responsible for this feature's truth status."
+    },
+    "last_verified": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 date (YYYY-MM-DD) when this truth record was last verified against reality."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional context, caveats, known issues, or planned remediation steps."
+    }
+  },
+  "additionalProperties": false
+}

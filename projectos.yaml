@@ -1,0 +1,149 @@
+# ============================================================
+# Khaeldur ProjectOS — Project Manifest
+# ============================================================
+# This file is the singular operating contract for the project.
+# It defines identity, domain, maturity, structure, layers,
+# rules, and governance posture.
+# Schema: schemas/projectos.schema.json
+# ============================================================
+
+project:
+  name: "Khaeldur ProjectOS"
+  slug: "khaeldur-project-os"
+  version: "0.1.0"
+  description: "A singular AI operating system for truth, control, memory, evaluation, security, and workflow governance."
+  license: "MIT"
+  visibility: "public"
+  repository: "https://github.com/YOUR_ORG/khaeldur-project-os"
+
+domain: "framework"
+maturity: "foundation"
+# Maturity levels: foundation | experimental | developing | stable | production
+
+stack:
+  languages:
+    - python
+  runtimes: []
+  frameworks: []
+  infrastructure: []
+  ci:
+    - github-actions
+
+# ============================================================
+# Layer Configuration
+# ============================================================
+# Layers represent the universal governance model.
+# Each layer can be enabled/disabled per project maturity.
+
+layers:
+  truth:
+    enabled: true
+    strictness: "enforced"
+    # Strictness: relaxed | advisory | enforced
+  architecture:
+    enabled: true
+  operations:
+    enabled: true
+  intelligence:
+    enabled: false
+    note: "Enable when agent runtime is implemented"
+  control:
+    enabled: true
+  business:
+    enabled: false
+    note: "Enable for commercial deployments"
+  documentation:
+    enabled: true
+  security:
+    enabled: true
+    posture: "structured"
+    # Posture: minimal | structured | hardened | audited
+
+# ============================================================
+# Packs
+# ============================================================
+# Domain packs extend the universal core for specific domains.
+
+packs:
+  enabled: []
+  available:
+    - pack-ai-app
+    - pack-trading
+    - pack-osint
+    - pack-medical-vision
+    - pack-content-marketing
+    - pack-automation
+    - pack-local-assistant
+    - pack-research
+    - pack-agentic-saas
+
+# ============================================================
+# Paths
+# ============================================================
+# Canonical locations within the repository.
+
+paths:
+  docs: "docs/"
+  tools: "tools/"
+  schemas: "schemas/"
+  prompts: "prompts/"
+  templates: "templates/"
+  packs: "packs/"
+  examples: "examples/"
+  ci: ".github/workflows/"
+
+# ============================================================
+# Rules
+# ============================================================
+
+rules:
+  singularity:
+    enforce: true
+    description: "All structures must align with the singular universal core."
+  truth_tracking:
+    enforce: true
+    vocabulary:
+      - WORKING
+      - PARTIAL
+      - STUB
+      - DEAD
+      - MISLEADING
+      - MISSING
+      - NOT VERIFIED
+  feature_evidence:
+    require: true
+    description: "Truth claims require evidence. Status without proof is NOT VERIFIED."
+  agent_permissions:
+    require: true
+    description: "Agents must operate within defined permission boundaries."
+  memory_policy:
+    require: true
+    description: "Memory retention and decay must be explicitly governed."
+
+# ============================================================
+# Intent
+# ============================================================
+
+intent:
+  local_first: true
+  service_mode: false
+  description: >
+    ProjectOS is designed as a local-first operating model.
+    Tools run locally. State is file-based. No external service
+    dependency is required for core functionality. Service mode
+    may be enabled for multi-repo governance or team dashboards
+    in future releases.
+
+# ============================================================
+# Singularity Enforcement
+# ============================================================
+
+singularity:
+  enforce: true
+  warn_on_deviation: true
+  allowed_extensions: "packs"
+  forbidden_patterns:
+    - "parallel core philosophies"
+    - "domain-specific truth vocabularies"
+    - "disconnected permission models"
+    - "pack-local layer definitions"

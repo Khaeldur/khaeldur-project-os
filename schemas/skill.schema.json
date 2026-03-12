@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://khaeldur.dev/schemas/skill.schema.json",
+  "title": "Skill Definition",
+  "description": "Schema for a skill — a discrete, composable unit of capability that can be invoked by agents, workflows, or directly by operators. Skills are the atomic building blocks of intelligent behavior in ProjectOS.",
+  "type": "object",
+  "required": ["id", "name", "description", "purpose", "inputs", "outputs", "owner", "version", "truth_status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$",
+      "description": "Unique identifier for the skill. Must be lowercase, dot/hyphen/underscore separated."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable skill name."
+    },
+    "description": {
+      "type": "string",
+      "description": "Concise description of what the skill does and when it should be used."
+    },
+    "purpose": {
+      "type": "string",
+      "description": "The specific reason this skill exists and what value it provides to the system."
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Ordered list of inputs the skill accepts.",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "required"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Input parameter name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Data type of the input (e.g., string, number, object, array, boolean)."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether this input must be provided for the skill to execute."
+          },
+          "description": {
+            "type": "string",
+            "description": "Explanation of what this input represents."
+          },
+          "default": {
+            "description": "Default value if the input is not provided."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "List of outputs the skill produces.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Output name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Data type of the output."
+          },
+          "description": {
+            "type": "string",
+            "description": "Explanation of what this output represents."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "List of other skills, services, or resources this skill depends on.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "failure_modes": {
+      "type": "array",
+      "description": "Known failure modes and their expected behavior.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Name or identifier for this failure mode."
+          },
+          "description": {
+            "type": "string",
+            "description": "What causes this failure and how the skill behaves when it occurs."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "description": "Impact severity of this failure mode."
+          },
+          "recovery": {
+            "type": "string",
+            "description": "How the system should recover from this failure."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum allowed execution time in seconds before the skill is considered timed out."
+    },
+    "idempotent": {
+      "type": "boolean",
+      "description": "Whether invoking this skill multiple times with the same inputs produces the same result without side effects."
+    },
+    "owner": {
+      "type": "string",
+      "description": "Team or individual responsible for maintaining this skill."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+",
+      "description": "Semantic version of the skill definition."
+    },
+    "truth_status": {
+      "type": "string",
+      "enum": ["WORKING", "PARTIAL", "STUB", "DEAD", "MISLEADING", "MISSING", "NOT VERIFIED"],
+      "description": "Current truth status of this skill from the ProjectOS truth vocabulary."
+    },
+    "tests": {
+      "type": "array",
+      "description": "References to test cases that validate this skill.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Test case name."
+          },
+          "path": {
+            "type": "string",
+            "description": "File path or URI to the test."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["unit", "integration", "contract", "smoke", "property"],
+            "description": "Category of test."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "docs_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to the skill's full documentation."
+    }
+  },
+  "additionalProperties": false
+}

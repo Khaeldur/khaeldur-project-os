@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://khaeldur.dev/schemas/projectos.schema.json",
+  "title": "ProjectOS Manifest",
+  "description": "Schema for projectos.yaml — the root manifest that defines a project's identity, stack, layers, packs, and operating configuration within ProjectOS.",
+  "type": "object",
+  "required": ["project", "domain", "maturity", "stack", "layers"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "description": "Core project identity metadata.",
+      "required": ["name", "slug", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable project name."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "URL-safe, lowercase, hyphenated project identifier."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+",
+          "description": "Semantic version string for the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description of the project's purpose."
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX license identifier or proprietary license name."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private", "internal"],
+          "description": "Access visibility level for the project."
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the project's primary source repository."
+        }
+      },
+      "additionalProperties": false
+    },
+    "domain": {
+      "type": "string",
+      "description": "Primary domain or problem space the project operates in (e.g., 'trading', 'ai-app', 'osint')."
+    },
+    "maturity": {
+      "type": "string",
+      "enum": ["foundation", "experimental", "developing", "stable", "production"],
+      "description": "Current maturity level of the project. Controls which rules and checks are enforced."
+    },
+    "stack": {
+      "type": "object",
+      "description": "Technology stack declaration.",
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Programming languages used in the project."
+        },
+        "runtimes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Runtime environments (e.g., Node.js, Python 3.12, JVM 21)."
+        },
+        "frameworks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Application frameworks (e.g., FastAPI, Next.js, Spring Boot)."
+        },
+        "infrastructure": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Infrastructure components (e.g., PostgreSQL, Redis, Kubernetes)."
+        },
+        "ci": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "CI/CD tools and pipelines (e.g., GitHub Actions, ArgoCD)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "layers": {
+      "type": "object",
+      "description": "ProjectOS layer activation map. Each layer represents a distinct concern in the operating model.",
+      "properties": {
+        "truth": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "architecture": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "operations": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "intelligence": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "control": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "business": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "documentation": {
+          "$ref": "#/definitions/layerConfig"
+        },
+        "security": {
+          "$ref": "#/definitions/layerConfig"
+        }
+      },
+      "additionalProperties": false
+    },
+    "packs": {
+      "type": "object",
+      "description": "Domain pack configuration.",
+      "properties": {
+        "enabled": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of domain packs currently active for this project."
+        },
+        "available": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of domain packs recognized but not currently enabled."
+        }
+      },
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "object",
+      "description": "Custom path overrides for ProjectOS directories and files.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "Project-level rule overrides and configuration.",
+      "additionalProperties": true
+    },
+    "intent": {
+      "type": "object",
+      "description": "Operational intent flags that shape how ProjectOS behaves.",
+      "properties": {
+        "local_first": {
+          "type": "boolean",
+          "description": "When true, the project prioritizes local execution and avoids external service dependencies where possible."
+        },
+        "service_mode": {
+          "type": "boolean",
+          "description": "When true, the project is expected to run as a long-lived service rather than a batch or CLI tool."
+        }
+      },
+      "additionalProperties": false
+    },
+    "singularity": {
+      "type": "object",
+      "description": "Singularity enforcement configuration. Controls whether the project must conform to the singular core model.",
+      "properties": {
+        "enforce": {
+          "type": "boolean",
+          "description": "When true, deviations from the singular core model are treated as errors rather than warnings."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "layerConfig": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this layer is active for the project."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

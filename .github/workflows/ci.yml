@@ -1,0 +1,74 @@
+name: ProjectOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    name: Repository Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify Python tools syntax
+        run: |
+          echo "=== Checking Python syntax ==="
+          python -m py_compile tools/repo_audit.py
+          python -m py_compile tools/stub_scan.py
+          python -m py_compile tools/feature_truth_builder.py
+          python -m py_compile tools/wiring_audit.py
+          python -m py_compile tools/artifact_trace.py
+          python -m py_compile tools/config_diff.py
+          python -m py_compile tools/secret_scan.py
+          python -m py_compile tools/dependency_audit.py
+          python -m py_compile tools/integrity_check.py
+          python -m py_compile tools/release_readiness.py
+          python -m py_compile tools/permission_diff.py
+          python -m py_compile tools/singularity_check.py
+          echo "All tools passed syntax check."
+
+      - name: Run repository audit
+        run: python tools/repo_audit.py
+
+      - name: Run stub scan
+        run: python tools/stub_scan.py
+
+      - name: Run release readiness check
+        run: python tools/release_readiness.py
+
+      - name: Run singularity check
+        run: python tools/singularity_check.py
+
+      - name: Run secret scan
+        run: python tools/secret_scan.py
+
+      - name: Validate JSON schemas
+        run: |
+          echo "=== Validating JSON schema files ==="
+          python -c "
+          import json, glob, sys
+          errors = 0
+          for f in glob.glob('schemas/*.json'):
+              try:
+                  with open(f) as fh:
+                      json.load(fh)
+                  print(f'  PASS: {f}')
+              except json.JSONDecodeError as e:
+                  print(f'  FAIL: {f} - {e}')
+                  errors += 1
+          if errors:
+              print(f'{errors} schema(s) have invalid JSON.')
+              sys.exit(1)
+          else:
+              print('All schemas are valid JSON.')
+          "
