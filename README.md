@@ -136,6 +136,10 @@ Threat models, access control, trust zones, secret management, supply chain secu
 ├── projectos.yaml               # Project manifest
 ├── CONTRIBUTING.md              # Contribution guidelines
 ├── CODE_OF_CONDUCT.md           # Community standards
+├── cli/                         # ProjectOS CLI
+│   ├── __init__.py
+│   ├── __main__.py              # python -m cli entry point
+│   └── projectos_cli.py         # CLI implementation
 ├── docs/                        # Core documentation
 │   ├── ARCHITECTURE.md          # System architecture
 │   ├── SINGULARITY.md           # Singularity principle definition
@@ -167,6 +171,40 @@ Threat models, access control, trust zones, secret management, supply chain secu
         └── ci.yml               # CI pipeline
 ```
 
+## CLI
+
+ProjectOS includes a built-in CLI for project governance. No external dependencies required.
+
+```bash
+# From the project root:
+python -m cli <command>
+
+# Or run the CLI directly:
+python cli/projectos_cli.py <command>
+```
+
+### Available Commands
+
+| Command | Description |
+|---|---|
+| `init` | Initialize a new project with ProjectOS structure |
+| `audit` | Run all audit tools and produce a combined report |
+| `status` | Show project truth status from FEATURE_TRUTH_MATRIX.md |
+| `check` | Run release readiness check |
+| `verify` | Verify project structure matches manifest |
+| `doctor` | Health check of the ProjectOS installation |
+
+### Options
+
+All commands support `--verbose` (`-v`) for detailed output and `--json` for machine-readable output.
+
+```bash
+python -m cli audit --verbose          # Detailed audit output
+python -m cli status --json            # JSON truth status
+python -m cli init ./new-project -n "My Project"  # Initialize a new project
+python -m cli audit --tool repo_audit  # Run a specific audit tool
+```
+
 ## Quick Start
 
 **1. Clone the repository:**
@@ -176,27 +214,33 @@ git clone https://github.com/YOUR_ORG/khaeldur-project-os.git
 cd khaeldur-project-os
 ```
 
-**2. Run the repository audit:**
+**2. Run the health check:**
 
 ```bash
-python tools/repo_audit.py
+python -m cli doctor
 ```
 
-**3. Scan for stubs and placeholders:**
+**3. Run the full audit:**
 
 ```bash
-python tools/stub_scan.py
+python -m cli audit
 ```
 
-**4. Review the manifest:**
+**4. View truth status:**
+
+```bash
+python -m cli status
+```
+
+**5. Review the manifest:**
 
 Open `projectos.yaml` and adapt it to your project's domain, stack, and maturity level.
 
-**5. Review the truth matrix:**
+**6. Review the truth matrix:**
 
 Open `docs/FEATURE_TRUTH_MATRIX.md` and begin tracking the real status of your features.
 
-**6. Adopt incrementally:**
+**7. Adopt incrementally:**
 
 You do not need to adopt everything at once. Start with truth tracking and the manifest. Add layers as your project matures.
 
@@ -211,7 +255,7 @@ This is the **v0.1 public foundation**. The current state:
 | Starter tools | WORKING — lightweight, readable, functional |
 | JSON schemas | WORKING — minimal but valid |
 | Domain packs | STUB — README definitions only |
-| CLI / bootstrap tooling | MISSING — planned for future releases |
+| CLI / bootstrap tooling | WORKING — init, audit, status, check, verify, doctor |
 | Adapter system | MISSING — planned for brownfield migration |
 | Web dashboard | MISSING — not planned for initial release |
 
@@ -220,7 +264,7 @@ This is the **v0.1 public foundation**. The current state:
 See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 
 **Near-term:**
-- CLI tool for project bootstrapping and auditing
+- ~~CLI tool for project bootstrapping and auditing~~ (DONE -- `python -m cli`)
 - Brownfield adapter for migrating existing repos
 - Extended domain pack content
 - Community-contributed rules and policies

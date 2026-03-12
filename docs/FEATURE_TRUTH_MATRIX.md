@@ -68,7 +68,7 @@ When verifying a feature, check:
 | **Tools** | secret_scan.py | WORKING | Runs, scans for secrets | core | 2026-03-12 |
 | **Tools** | All other tools | WORKING | Runs, lightweight starters | core | 2026-03-12 |
 | **Packs** | Domain pack content | STUB | README only, no implementation | — | 2026-03-12 |
-| **CLI** | Bootstrap CLI | MISSING | Not yet implemented | — | — |
+| **CLI** | Bootstrap CLI | WORKING | cli/projectos_cli.py -- init, audit, status, check, verify, doctor | core | 2026-03-12 |
 | **CLI** | Brownfield adapter | MISSING | Not yet implemented | — | — |
 | **Runtime** | Agent runtime | MISSING | Not yet implemented | — | — |
 | **Runtime** | Workflow engine | MISSING | Not yet implemented | — | — |

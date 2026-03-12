@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Verify Python tools syntax
+      - name: Verify Python syntax (tools + CLI)
         run: |
           echo "=== Checking Python syntax ==="
           python -m py_compile tools/repo_audit.py
@@ -35,22 +35,18 @@ jobs:
           python -m py_compile tools/release_readiness.py
           python -m py_compile tools/permission_diff.py
           python -m py_compile tools/singularity_check.py
-          echo "All tools passed syntax check."
+          python -m py_compile cli/projectos_cli.py
+          python -m py_compile cli/__main__.py
+          echo "All Python files passed syntax check."
 
-      - name: Run repository audit
-        run: python tools/repo_audit.py
+      - name: Run ProjectOS doctor
+        run: python cli/projectos_cli.py doctor --no-banner
 
-      - name: Run stub scan
-        run: python tools/stub_scan.py
+      - name: Run ProjectOS audit
+        run: python cli/projectos_cli.py audit --no-banner
 
-      - name: Run release readiness check
-        run: python tools/release_readiness.py
-
-      - name: Run singularity check
-        run: python tools/singularity_check.py
-
-      - name: Run secret scan
-        run: python tools/secret_scan.py
+      - name: Run ProjectOS check
+        run: python cli/projectos_cli.py check --no-banner
 
       - name: Validate JSON schemas
         run: |
